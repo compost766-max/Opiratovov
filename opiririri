@@ -1,0 +1,64 @@
+import telebot
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
+import logging
+
+# Замените 'YOUR_TOKEN' на токен вашего бота
+TOKEN = '8398256921:AAERPyoAI9J5oLLSQxx442KD5-IAM63ktso'
+bot = telebot.TeleBot(TOKEN)
+
+# Замените на ваш ID чата
+CREATOR_CHAT_ID = 123456789  # Ваш Telegram ID
+
+logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+user_states = {}
+
+@bot.message_handler(commands=['start'])
+def send_welcome(message):
+    markup = InlineKeyboardMarkup()
+    markup.row(
+        InlineKeyboardButton('😁 𝙼𝚢 𝚙𝚛𝚘𝚏𝚒𝚕𝚎', url='https://t.me/vxsrv'),
+        InlineKeyboardButton('🤑 𝚃𝚎𝚗𝚐𝚎', callback_data='price'),
+    )
+    markup.row(
+        InlineKeyboardButton('💖 𝙲𝚑𝚊𝚗𝚗𝚎𝚕', url='https://t.me/operotov'),
+        InlineKeyboardButton('🙂 𝙸 𝚕𝚕 𝚊𝚍𝚍 𝚒𝚝', callback_data='soons'),
+    )
+    markup.row(
+        InlineKeyboardButton('𝚂𝚘𝚘𝚗', callback_data='soon')
+    )
+    markup.row(
+        InlineKeyboardButton('𝚆𝚛𝚒𝚝𝚎 𝚝𝚘 𝚖𝚎', callback_data='userme')
+    )
+    bot.reply_to(message, "Привет 🖐. Ты попал в бот оперотова. Нажми любую из кнопок 💥.", reply_markup=markup)
+    user_states[message.chat.id] = {'state': 'awaiting_title', 'title': '', 'content': '', 'link': '', 'num_links': 0}
+
+@bot.callback_query_handler(func=lambda call: call.data == 'price')
+def show_price(call):
+    markup = InlineKeyboardMarkup()
+    markup.row(
+        InlineKeyboardButton('💦 Водяные знаки', url='https://t.me/operotovwm'),
+    )
+    markup.row(
+        InlineKeyboardButton('👽 3K3унты тг', url='https://t.me/operotov_fiz')
+    )
+    bot.send_message(call.message.chat.id, "Выбери:", reply_markup=markup)
+
+@bot.callback_query_handler(func=lambda call: call.data == 'soons')
+def show_soon(call):
+    bot.send_message(call.message.chat.id, 'Вскоре хотел бы добавить в этот бот поиск музыки по видео, скачивание разных аудио из видео')
+
+@bot.callback_query_handler(func=lambda call: call.data == 'userme')
+def handle_userme(call):
+    bot.send_message(call.message.chat.id, "Напишите своё сообщение 💻.")
+
+@bot.message_handler(func=lambda message: True)
+def echo(message):
+    user_message = message.text
+    # Отправляем сообщение создателю и сохраняем ID отправителя
+    bot.send_message(6569641886, f'Сообщение от пользователя {message.from_user.username} (ID: {message.chat.id}):\n{user_message}')
+    bot.reply_to(message, 'Отлично 👍. Ваше сообщение отправлено. Ожидайте ответа в лс. В случае если ваш текст меня не заинтересовал, я вам не отвечу ☹️ . Удачного ожидания 💖')
+
+if __name__ == '__main__':
+    bot.polling()
